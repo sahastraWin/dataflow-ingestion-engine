@@ -105,7 +105,7 @@ export DB_PASSWORD="your_password"
 Or set it once in a file Git ignores, `dataflow-engine/config/application.properties`:
 
 ```properties
-spring.datasource.password=your_password
+DB_PASSWORD=your_password
 ```
 
 **3. Start the app.**
