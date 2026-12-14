@@ -1,0 +1,161 @@
+{
+  "info": {
+    "_postman_id": "dataflow-engine-collection",
+    "name": "DataFlow Ingestion Engine",
+    "description": "Complete API test collection for the DataFlow Ingestion Engine. Import this file into Postman to test all endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔥 Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actuator/health",
+        "description": "Verify the app is running and DB is connected"
+      }
+    },
+    {
+      "name": "📤 Submit CSV Job",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/jobs",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobName\": \"Q4-Sales-CSV-Ingestion\",\n  \"dataType\": \"CSV\",\n  \"rawContent\": \"transaction_id,product_id,customer_id,price,quantity,category\\nTXN001,PROD_A,CUST_001,29.99,2,Electronics\\nTXN002,PROD_B,CUST_002,15.00,1,Books\\nTXN003,PROD_C,CUST_003,49.99,3,Clothing\\nTXN004,PROD_D,CUST_004,bad_price,1,Toys\\nTXN005,PROD_E,CUST_005,9.99,0,Games\",\n  \"priority\": 1\n}"
+        },
+        "description": "Submit a CSV job. TXN004 has a bad price, TXN005 has quantity=0. Both will fail validation."
+      }
+    },
+    {
+      "name": "📤 Submit JSON Job",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/jobs",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobName\": \"Product-Inventory-JSON\",\n  \"dataType\": \"JSON\",\n  \"rawContent\": \"[{\\\"transaction_id\\\":\\\"T001\\\",\\\"product_id\\\":\\\"P001\\\",\\\"customer_id\\\":\\\"C001\\\",\\\"price\\\":29.99,\\\"quantity\\\":5,\\\"category\\\":\\\"Electronics\\\"},{\\\"transaction_id\\\":\\\"T002\\\",\\\"product_id\\\":\\\"P002\\\",\\\"customer_id\\\":\\\"C002\\\",\\\"price\\\":15.00,\\\"quantity\\\":2,\\\"category\\\":\\\"Books\\\"},{\\\"transaction_id\\\":\\\"T003\\\",\\\"product_id\\\":\\\"P003\\\",\\\"customer_id\\\":\\\"C003\\\",\\\"price\\\":49.99,\\\"quantity\\\":1,\\\"category\\\":\\\"Clothing\\\"}]\",\n  \"priority\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "📊 Get Job Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs/1",
+        "description": "Replace '1' with the jobId returned from Submit Job"
+      }
+    },
+    {
+      "name": "📋 List All Jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs",
+        "description": "Get all jobs"
+      }
+    },
+    {
+      "name": "📋 List PENDING Jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs?status=PENDING"
+      }
+    },
+    {
+      "name": "📋 List COMPLETED Jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs?status=COMPLETED"
+      }
+    },
+    {
+      "name": "📜 Get Job Audit Trail (All Logs)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs/1/logs",
+        "description": "Full lineage trail for job ID 1"
+      }
+    },
+    {
+      "name": "📜 Get Last 5 Logs (Tail)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs/1/logs?limit=5"
+      }
+    },
+    {
+      "name": "❌ Cancel a Pending Job",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/jobs/1",
+        "description": "Only works if status is PENDING. Try submitting a job then immediately cancelling."
+      }
+    },
+    {
+      "name": "📈 Job Efficiency Metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/metrics/job-efficiency",
+        "description": "KPIs: success rates, throughput, total records processed"
+      }
+    },
+    {
+      "name": "🏥 System Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/metrics/system-health",
+        "description": "Queue depth, JVM memory, active threads, HEALTHY/DEGRADED/CRITICAL"
+      }
+    },
+    {
+      "name": "📊 Jobs Over Time (Last 24h)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/metrics/jobs-over-time"
+      }
+    },
+    {
+      "name": "📊 Jobs Over Time (Custom Range)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/metrics/jobs-over-time?from=2024-01-01T00:00:00&to=2024-12-31T23:59:59"
+      }
+    },
+    {
+      "name": "📊 Full Dashboard Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/metrics/summary"
+      }
+    },
+    {
+      "name": "❗ Test Validation Error (missing fields)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/jobs",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobName\": \"\",\n  \"dataType\": null\n}"
+        },
+        "description": "Should return 400 with fieldErrors showing what's missing"
+      }
+    },
+    {
+      "name": "❗ Test 404 (job not found)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/jobs/99999",
+        "description": "Should return 404 NOT_FOUND"
+      }
+    }
+  ]
+}

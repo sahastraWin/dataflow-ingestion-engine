@@ -1,0 +1,26 @@
+${AnsiColor.BRIGHT_BLACK}
+               _==/         i     i          \==_
+             /XX/           |\___/|           \XX\
+           /XXXX\           |XXXXX|           /XXXX\
+          |XXXXXX\        _/XXXXXXX\_        /XXXXXX|
+          XXXXXXXXX\     /XXXXXXXXXXX\     /XXXXXXXXX
+         /XXXXXXXXXXX\  /XXXX/\ /\XXXX\  /XXXXXXXXXXX\
+        /XXXXXXXXXXXXX\/XXXX/  V  \XXXX\/XXXXXXXXXXXXX\
+       /XXXXXXXXXXXXXXX\XXX/   |   \XXX/XXXXXXXXXXXXXXX\
+      |XXXXXXXXXXXXXXXXX\X/    |    \X/XXXXXXXXXXXXXXXXX|
+      XXXXXXXXXXXXXXXXXXX      |      XXXXXXXXXXXXXXXXXX
+      \XXXXXXXXXXXXXXXXXX\     |     /XXXXXXXXXXXXXXXXX/
+       \XXXXXXXXXXXXXXXXXXX\   |   /XXXXXXXXXXXXXXXXXX/
+        \XXXXXXXXXXXXXXXXXXXX\ | /XXXXXXXXXXXXXXXXXXX/
+         \XXXXXXXXXXXXXXXXXXXXXVXXXXXXXXXXXXXXXXXXXX/
+          \XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/
+           \XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/
+            \XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/
+              \XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/
+                \XXXXXXXXXXXXXXXXXXXXXXXXXXX/
+                  \XXXXXXXXXXXXXXXXXXXXXXX/
+                     \XXXXXXXXXXXXXXXXX/
+                        \XXXXXXXXXXX/
+                           \XXXXX/
+                             \X/
+${AnsiColor.BRIGHT_RED}        :: Batman Boot :: ${AnsiColor.DEFAULT} (v${spring-boot.version})

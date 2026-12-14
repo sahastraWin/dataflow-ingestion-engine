@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DataFlow Console</title>
+<meta name="description" content="Operations console for the DataFlow Ingestion Engine: submit batches, follow jobs, read audit trails." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171b1d'/%3E%3Cpath d='M6 9h8l4 7h8M6 23h8l4-7' fill='none' stroke='%23f0a93b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<script>
+  // Apply the saved theme before first paint so the page never flashes.
+  try {
+    var t = localStorage.getItem("dataflow.theme");
+    if (!t && window.matchMedia("(prefers-color-scheme: light)").matches) t = "light";
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+  <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6l3 6h9M3 18h6l3-6M18 9l3 3-3 3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+
+  <symbol id="leo" viewBox="0 0 100 100">
+    <path class="leo-mane" d="M50 2 61 11 75 8 80 21 93 26 90 40 99 50 90 60 93 74 80 79 75 92 61 89 50 98 39 89 25 92 20 79 7 74 10 60 1 50 10 40 7 26 20 21 25 8 39 11Z"/>
+    <circle class="leo-fur" cx="26" cy="27" r="11"/><circle class="leo-fur" cx="74" cy="27" r="11"/>
+    <circle class="leo-ear" cx="26" cy="27" r="5"/><circle class="leo-ear" cx="74" cy="27" r="5"/>
+    <ellipse class="leo-fur" cx="50" cy="55" rx="32" ry="31"/>
+    <g class="leo-eyes">
+      <circle cx="38" cy="50" r="4.5"/><circle cx="62" cy="50" r="4.5"/>
+      <circle cx="39.6" cy="48.4" r="1.5" fill="#fff"/><circle cx="63.6" cy="48.4" r="1.5" fill="#fff"/>
+    </g>
+    <ellipse class="leo-blush" cx="27" cy="62" rx="6" ry="4"/><ellipse class="leo-blush" cx="73" cy="62" rx="6" ry="4"/>
+    <ellipse class="leo-muzzle" cx="50" cy="68" rx="18" ry="13"/>
+    <path class="leo-dark" d="M43 60q7-4 14 0-2 7-7 8-5-1-7-8Z"/>
+    <path class="leo-mouth" d="M50 68v4m0 0q-4 5-9 2m9-2q4 5 9 2"/>
+    <path class="leo-whisker" d="M31 68 19 66M31 72 20 75M69 68l12-2M69 72l11 3"/>
+  </symbol>
+</svg>
+
+<div class="app-shell" id="appShell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg aria-hidden="true"><use href="#i-flow"/></svg>
+      <div><strong>DataFlow</strong><span>ingestion console</span></div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Sections">
+      <button class="nav-item is-active" data-view="dashboard" aria-current="page"><svg aria-hidden="true"><use href="#i-flow"/></svg>Pipeline</button>
+      <button class="nav-item" data-view="submit"><svg aria-hidden="true"><use href="#i-send"/></svg>Submit job</button>
+      <button class="nav-item" data-view="jobs"><svg aria-hidden="true"><use href="#i-list"/></svg>Jobs</button>
+      <button class="nav-item" data-view="metrics"><svg aria-hidden="true"><use href="#i-chart"/></svg>Metrics</button>
+      <button class="nav-item" data-view="health"><svg aria-hidden="true"><use href="#i-pulse"/></svg>Health</button>
+      <button class="nav-item" data-view="settings"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Settings</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="conn" role="status"><span class="dot" id="connDot"></span><span id="connLabel">Checking…</span></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuToggle" aria-label="Toggle menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <div class="topbar-title">
+        <h1 id="viewTitle">Pipeline</h1>
+        <p id="viewSubtitle">Where every job is right now</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="mascot-dock is-away" id="mascotDock">
+          <button class="bubble" id="bubble" type="button">New? Click here</button>
+          <button class="mascot-btn" id="mascotBtn" type="button" aria-label="Leo, start the primer">
+            <svg class="lion" aria-hidden="true"><use href="#leo"/></svg>
+          </button>
+        </div>
+        <button class="btn primary" id="primerBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Primer</button>
+        <button class="theme-dial" id="themeDial" type="button">
+          <span class="wheel" id="themeWheel"></span><span class="needle"></span>
+        </button>
+        <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh this page"><svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
+    </header>
+
+    <div class="view-wrap">
+
+      <!-- Pipeline -->
+      <section class="view is-active" id="view-dashboard">
+        <div class="panel pipeline" id="pipelinePanel">
+          <h2 class="sr-only">Job lifecycle</h2>
+          <div class="flow">
+            <div class="stage queued">
+              <span class="stage-name"><i></i>Queued</span>
+              <span class="stage-count" id="statQueued">–</span>
+              <span class="stage-note">waiting for a worker</span>
+            </div>
+            <div class="belt" id="beltIn"></div>
+            <div class="stage running">
+              <span class="stage-name"><i></i>Running</span>
+              <span class="stage-count" id="statRunning">–</span>
+              <span class="stage-note">parse and validate</span>
+            </div>
+            <div class="belt" id="beltOut"></div>
+            <div class="stage-fork">
+              <div class="stage done">
+                <span class="stage-name"><i></i>Completed</span>
+                <span class="stage-count" id="statCompleted">–</span>
+                <span class="stage-note">records saved</span>
+              </div>
+              <div class="stage failed">
+                <span class="stage-name"><i></i>Failed</span>
+                <span class="stage-count" id="statFailed">–</span>
+                <span class="stage-note">see audit trail</span>
+              </div>
+            </div>
+          </div>
+          <dl class="pipeline-facts">
+            <div><dt>Jobs submitted</dt><dd id="statTotal">–</dd></div>
+            <div><dt>Success rate</dt><dd id="statSuccess">–</dd></div>
+            <div><dt>Records processed</dt><dd id="statRecords">–</dd></div>
+            <div><dt>Cancelled</dt><dd id="statCancelled">–</dd></div>
+            <div><dt>System</dt><dd id="statHealth">–</dd></div>
+          </dl>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent jobs</h2>
+              <button class="btn ghost small" data-view-link="jobs">View all jobs</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Records</th><th>Submitted</th></tr></thead>
+                <tbody id="recentJobsBody"><tr><td colspan="5" class="empty-row">Loading jobs…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel" id="quickPanel">
+            <div class="panel-head"><h2>Send a test batch</h2></div>
+            <p class="muted small">One click submits a sample payload. Watch it move through the stages above.</p>
+            <div class="batch-list">
+              <button class="batch" data-sample="csv"><code>CSV</code><strong>Clean sales rows</strong><span>3 records, all valid</span></button>
+              <button class="batch" data-sample="json"><code>JSON</code><strong>Order array</strong><span>2 records, all valid</span></button>
+              <button class="batch" data-sample="bad"><code>CSV</code><strong>One broken row</strong><span>Shows validation rejecting a price</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit -->
+      <section class="view" id="view-submit">
+        <div class="split even">
+          <div class="panel">
+            <div class="panel-head"><h2>New ingestion job</h2></div>
+            <form id="submitForm" class="form">
+              <label class="field">
+                <span>Job name</span>
+                <input type="text" id="f-jobName" placeholder="q4-sales-import" required maxlength="255" />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Data type</span>
+                  <select id="f-dataType"><option value="CSV">CSV</option><option value="JSON">JSON</option></select>
+                </label>
+                <label class="field">
+                  <span>Priority</span>
+                  <select id="f-priority">
+                    <option value="1">1, normal</option>
+                    <option value="2">2, elevated</option>
+                    <option value="3">3, urgent</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Raw content</span>
+                <textarea id="f-rawContent" rows="10" placeholder="transaction_id,product_id,customer_id,price,quantity,category" required spellcheck="false"></textarea>
+              </label>
+              <div class="row">
+                <span class="muted small">Fill with:</span>
+                <button type="button" class="btn small" data-template="csv">CSV sample</button>
+                <button type="button" class="btn small" data-template="json">JSON sample</button>
+                <button type="button" class="btn small" data-template="bad">Invalid row</button>
+                <button type="button" class="btn ghost small" data-template="clear">Clear</button>
+              </div>
+              <button type="submit" class="btn primary large" id="submitJobBtn">
+                <span class="spinner" hidden></span><span class="btn-label">Submit job</span>
+              </button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>API response</h2></div>
+            <div id="submitResponse" class="response-box empty">Submit a job to see the status code, response body and rate-limit headers.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Jobs -->
+      <section class="view" id="view-jobs">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>All jobs</h2>
+            <div class="row">
+              <select id="jobsStatusFilter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="RUNNING">Running</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="FAILED">Failed</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+              <label class="check"><input type="checkbox" id="autoPollToggle" checked />Refresh every 5s</label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Status</th><th>Records</th><th>Success</th><th>Submitted</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="jobsBody"><tr><td colspan="8" class="empty-row">Loading jobs…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metrics -->
+      <section class="view" id="view-metrics">
+        <div class="panel">
+          <div class="panel-head"><h2>Job efficiency</h2></div>
+          <dl class="tiles">
+            <div class="tile"><dt>Total</dt><dd id="mTotal">–</dd></div>
+            <div class="tile"><dt>Completed</dt><dd id="mCompleted">–</dd></div>
+            <div class="tile"><dt>Failed</dt><dd id="mFailed">–</dd></div>
+            <div class="tile"><dt>Pending</dt><dd id="mPending">–</dd></div>
+            <div class="tile"><dt>Running</dt><dd id="mRunning">–</dd></div>
+            <div class="tile"><dt>Cancelled</dt><dd id="mCancelled">–</dd></div>
+            <div class="tile"><dt>Success rate</dt><dd id="mSuccessRate">–</dd></div>
+            <div class="tile"><dt>Records per second</dt><dd id="mThroughput">–</dd></div>
+            <div class="tile"><dt>Records processed</dt><dd id="mRecords">–</dd></div>
+          </dl>
+        </div>
+        <div class="split even">
+          <div class="panel">
+            <div class="panel-head"><h2>System health</h2><span id="hStatus"></span></div>
+            <dl class="tiles">
+              <div class="tile"><dt>Queue depth</dt><dd id="hQueue">–</dd></div>
+              <div class="tile"><dt>Active jobs</dt><dd id="hActive">–</dd></div>
+              <div class="tile"><dt>Failures, last hour</dt><dd id="hRecentFail">–</dd></div>
+              <div class="tile"><dt>Active threads</dt><dd id="hThreads">–</dd></div>
+              <div class="tile wide"><dt>JVM memory</dt><dd id="hMem">–</dd></div>
+            </dl>
+            <div class="meter">
+              <div class="meter-label"><span>Heap usage</span><span id="hMemPct">–</span></div>
+              <div class="meter-track"><div class="meter-fill" id="hMemBar"></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Jobs over time</h2></div>
+            <div class="field-row">
+              <label class="field"><span>From</span><input type="datetime-local" id="rangeFrom" /></label>
+              <label class="field"><span>To</span><input type="datetime-local" id="rangeTo" /></label>
+            </div>
+            <button class="btn" id="rangeQueryBtn">Query range</button>
+            <div id="rangeResult" class="response-box empty" style="margin-top:12px">Pick a range, or leave both blank for the last 24 hours.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Health -->
+      <section class="view" id="view-health">
+        <div class="panel">
+          <div class="panel-head"><h2>Actuator health check</h2><button class="btn small" id="healthRefreshBtn">Check again</button></div>
+          <div class="health-head">
+            <span class="health-status" id="healthStatusText">…</span>
+            <span class="muted small mono" id="healthStatusSub">Contacting the backend…</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Component</th><th>Status</th><th>Details</th></tr></thead>
+              <tbody id="healthBody"><tr><td colspan="3" class="empty-row">No data yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings">
+        <div class="panel">
+          <div class="panel-head"><h2>Backend connection</h2></div>
+          <form class="form" id="settingsForm">
+            <label class="field">
+              <span>API base URL</span>
+              <input type="text" id="settingsBaseUrl" placeholder="http://localhost:8080" />
+            </label>
+            <p class="muted small">Leave the default when Spring Boot serves this console. If the frontend is hosted elsewhere, enter the backend's public URL and add this origin to <code>CORS_ALLOWED_ORIGINS</code>.</p>
+            <div class="row">
+              <button type="submit" class="btn primary">Save</button>
+              <button type="button" class="btn" id="settingsTestBtn">Test connection</button>
+              <button type="button" class="btn ghost" id="settingsResetBtn">Reset to default</button>
+            </div>
+          </form>
+          <div id="settingsTestResult" class="response-box empty" style="margin-top:12px">Connection test results appear here.</div>
+        </div>
+        <div class="panel">
+          <fieldset class="theme-options" id="themeOptions">
+            <legend>Theme</legend>
+            <button type="button" class="btn" data-theme-set="dark"><span class="swatch" style="background:#171b1d"></span>Dark</button>
+            <button type="button" class="btn" data-theme-set="light"><span class="swatch" style="background:#e9ebe6"></span>Light</button>
+            <button type="button" class="btn" data-theme-set="signal"><span class="swatch" style="background:linear-gradient(90deg,#c4122f 50%,#1346c2 50%)"></span>Signal</button>
+            <button type="button" class="btn" data-theme-set="lavender"><span class="swatch" style="background:#9b7fe0"></span>Lavender</button>
+          </fieldset>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Job detail -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="panel modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="panel-head">
+      <h2 id="modalTitle">Job</h2>
+      <button class="icon-btn" id="modalClose" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <dl class="tiles" id="modalStats"></dl>
+    <div class="panel-head" style="margin-top:20px; margin-bottom:8px">
+      <h3>Audit trail</h3>
+      <select id="modalLogLimit" aria-label="Number of log entries" style="width:auto">
+        <option value="">All entries</option>
+        <option value="5">Last 5</option>
+        <option value="10">Last 10</option>
+        <option value="25">Last 25</option>
+      </select>
+    </div>
+    <div class="log-timeline" id="modalLogs"></div>
+    <div class="modal-foot">
+      <button class="btn danger" id="modalCancelBtn">Cancel job</button>
+      <label class="check"><input type="checkbox" id="modalAutoPoll" checked />Live update every 3s</label>
+    </div>
+  </div>
+</div>
+
+<!-- Primer -->
+<div class="tour" id="tour" hidden>
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="tour-lion" id="tourLion"><svg class="lion" aria-hidden="true"><use href="#leo"/></svg></div>
+    <button class="btn ghost small tour-skip" id="tourSkip" type="button">Skip primer</button>
+    <h2 id="tourTitle"></h2>
+    <div class="tour-body" id="tourBody" aria-live="polite"></div>
+    <div class="tour-foot">
+      <span class="tour-progress" id="tourProgress"></span>
+      <button class="btn" id="tourBack" type="button">Back</button>
+      <button class="btn primary" id="tourNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/primer.js"></script>
+</body>
+</html>
