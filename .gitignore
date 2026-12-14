@@ -9,3 +9,6 @@ logs/
 *.env
 .DS_Store
 Thumbs.db
+
+# Local settings holding passwords
+/dataflow-engine/config/
