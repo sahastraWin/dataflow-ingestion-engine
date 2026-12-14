@@ -68,10 +68,9 @@ public class JobService {
      *   4. Fire-and-forget: hand off to async processor
      *   5. Return Job ID to client
      *
-     * @Transactional: The DB save is wrapped in a transaction.
-     *   If save fails, nothing is committed. Client gets an error.
+     * Deliberately NOT @Transactional: each save commits on its own, so the async
+     * worker (another thread, another connection) can always see the job it is given.
      */
-    @Transactional
     public JobSubmissionResponse submitJob(JobSubmissionRequest request, String clientId) {
         log.info("Job submission from client '{}': name='{}', type={}",
                 clientId, request.getJobName(), request.getDataType());

@@ -189,7 +189,7 @@ A Postman collection is in [`dataflow-engine/`](dataflow-engine/DataFlow-Engine-
 └── dataflow-engine/
     ├── src/main/java/…/engine/  controller · service · repository · observer · scheduler
     ├── src/main/resources/static/   Same console, served by Spring Boot
-    ├── src/test/                CSV parser tests (H2, no MySQL needed)
+    ├── src/test/                Parser and submission tests (H2, no MySQL needed)
     └── Dockerfile
 ```
 
@@ -197,6 +197,5 @@ Run the tests with `mvn test`.
 
 ## Known limitations
 
-- A job is handed to the worker before the submit transaction commits, so a fast worker can miss it and leave the job `PENDING`.
 - The rate limiter lives in memory and trusts `X-Forwarded-For`, so it suits a single instance behind a trusted proxy.
 - There is no authentication, and CORS allows every origin until `CORS_ALLOWED_ORIGINS` is set.
